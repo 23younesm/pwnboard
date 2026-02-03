@@ -6,6 +6,7 @@ import threading
 import time
 from flask import Flask, render_template, jsonify
 from datetime import datetime
+from zoneinfo import ZoneInfo  # Python 3.9+
 import logging
 
 app = Flask(__name__)
@@ -14,6 +15,8 @@ logging.basicConfig(level=logging.INFO)
 # Global state to store check results
 check_results = {}
 last_check_time = None
+# Define Eastern Time Zone
+EASTERN_TZ = ZoneInfo("America/New_York")
 
 def load_config():
     """Load configuration from config.json"""
@@ -91,7 +94,8 @@ def run_checks():
             logging.info(f"{username}@{machine_name} ({ip}): {status}")
     
     check_results = new_results
-    last_check_time = datetime.now()
+    # Set last check time to Eastern Time
+    last_check_time = datetime.now(EASTERN_TZ)
     logging.info("Check cycle completed")
 
 def background_checker(interval=60):
@@ -103,7 +107,8 @@ def background_checker(interval=60):
 @app.route('/health')
 def health():
     """Health check endpoint"""
-    return jsonify({'status': 'healthy', 'timestamp': datetime.now().isoformat()})
+    # Use Eastern Time for health check timestamp
+    return jsonify({'status': 'healthy', 'timestamp': datetime.now(EASTERN_TZ).isoformat()})
 
 @app.route('/')
 def index():
