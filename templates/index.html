@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pwn Board - SSH Access Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #00ff00;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #00ff00;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #1a1a1a;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+        }
+
+        .last-update {
+            color: #00ff00;
+        }
+
+        .refresh-btn {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+
+        .refresh-btn:hover {
+            background: #00cc00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: #1a1a1a;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0 auto;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        th {
+            background: #0a0a0a;
+            color: #00ff00;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .username-cell {
+            text-align: left;
+            font-weight: bold;
+            background: #0d0d0d;
+            color: #00ff00;
+        }
+
+        .admin-badge {
+            background: #ff0000;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+
+        .status-cell {
+            transition: all 0.3s;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .status-success {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        .status-failed {
+            background: #ff0000;
+            color: #fff;
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        .status-error {
+            background: #ffaa00;
+            color: #000;
+        }
+
+        .status-pending {
+            background: #333;
+            color: #666;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #1a1a1a;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-box {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #000;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2em;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #1a1a1a;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .stat-success { color: #00ff00; }
+        .stat-failed { color: #ff0000; }
+        .stat-error { color: #ffaa00; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚔️ PWN BOARD ⚔️</h1>
+        <p>SSH Access Monitor - Default Password Testing</p>
+    </div>
+
+    <div class="status-bar">
+        <div class="last-update">
+            <strong>Last Check:</strong> <span id="lastUpdate">Initializing...</span>
+        </div>
+        <button class="refresh-btn" onclick="refreshData()">🔄 Refresh Now</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div>Accessible Machines</div>
+            <div class="stat-number stat-success" id="statSuccess">-</div>
+        </div>
+        <div class="stat-card">
+            <div>Secured Machines</div>
+            <div class="stat-number stat-failed" id="statFailed">-</div>
+        </div>
+        <div class="stat-card">
+            <div>Connection Errors</div>
+            <div class="stat-number stat-error" id="statError">-</div>
+        </div>
+        <div class="stat-card">
+            <div>Total Checks</div>
+            <div class="stat-number" id="statTotal">-</div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table id="pwnTable">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    {% for machine in machines %}
+                    <th>{{ machine.name }}<br><small>{{ machine.ip }}</small></th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr>
+                    <td colspan="{{ machines|length + 1 }}" class="loading">
+                        Loading status data...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-box status-success"></div>
+            <span>🔓 Accessible (Default Password Works)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-box status-failed"></div>
+            <span>🔒 Secured (Password Changed)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-box status-error"></div>
+            <span>⚠️ Connection Error</span>
+        </div>
+    </div>
+
+    <script>
+        const users = {{ users | tojson }};
+        const machines = {{ machines | tojson }};
+
+        function updateTable(data) {
+            const tbody = document.getElementById('tableBody');
+            const results = data.results || {};
+            
+            let successCount = 0;
+            let failedCount = 0;
+            let errorCount = 0;
+            let totalCount = 0;
+
+            let html = '';
+            
+            users.forEach(user => {
+                html += '<tr>';
+                html += `<td class="username-cell">
+                    ${user.username}
+                    ${user.admin ? '<span class="admin-badge">ADMIN</span>' : ''}
+                    <br><small>${user.full_name} (${user.group})</small>
+                </td>`;
+                
+                machines.forEach(machine => {
+                    const status = results[user.username]?.[machine.name] || 'pending';
+                    let statusClass = 'status-pending';
+                    let statusText = '⏳';
+                    
+                    if (status === 'success') {
+                        statusClass = 'status-success';
+                        statusText = '🔓 PWNED';
+                        successCount++;
+                    } else if (status === 'failed') {
+                        statusClass = 'status-failed';
+                        statusText = '🔒 SECURED';
+                        failedCount++;
+                    } else if (status === 'error') {
+                        statusClass = 'status-error';
+                        statusText = '⚠️ ERROR';
+                        errorCount++;
+                    }
+                    
+                    if (status !== 'pending') totalCount++;
+                    
+                    html += `<td class="status-cell ${statusClass}" title="${user.username}@${machine.name}">${statusText}</td>`;
+                });
+                
+                html += '</tr>';
+            });
+            
+            tbody.innerHTML = html;
+            
+            // Update stats
+            document.getElementById('statSuccess').textContent = successCount;
+            document.getElementById('statFailed').textContent = failedCount;
+            document.getElementById('statError').textContent = errorCount;
+            document.getElementById('statTotal').textContent = totalCount;
+            
+            // Update last check time
+            if (data.last_check) {
+                const lastCheck = new Date(data.last_check);
+                document.getElementById('lastUpdate').textContent = lastCheck.toLocaleString();
+            }
+        }
+
+        function fetchStatus() {
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    updateTable(data);
+                })
+                .catch(error => {
+                    console.error('Error fetching status:', error);
+                });
+        }
+
+        function refreshData() {
+            fetch('/api/refresh')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Refresh initiated');
+                    setTimeout(fetchStatus, 2000); // Wait 2 seconds then fetch new data
+                })
+                .catch(error => {
+                    console.error('Error refreshing:', error);
+                });
+        }
+
+        // Initial fetch
+        fetchStatus();
+
+        // Auto-refresh every 10 seconds
+        setInterval(fetchStatus, 10000);
+    </script>
+</body>
+</html>

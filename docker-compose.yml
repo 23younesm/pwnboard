@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  pwn-board:
+    build: .
+    container_name: pwn-board
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./config.json:/app/config.json:ro
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1

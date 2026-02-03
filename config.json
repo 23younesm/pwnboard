@@ -1,0 +1,162 @@
+{
+  "users": [
+    {
+      "username": "AdmiralNelson",
+      "full_name": "Admiral Nelson",
+      "group": "Admirals",
+      "password": "Passw0rd123!",
+      "admin": true
+    },
+    {
+      "username": "quartermaster",
+      "full_name": "Henry Moeller",
+      "group": "Admirals",
+      "password": "Passw0rd123!",
+      "admin": true
+    },
+    {
+      "username": "skulllord",
+      "full_name": "Nicklaus Giacobe",
+      "group": "Admirals",
+      "password": "Passw0rd123!",
+      "admin": true
+    },
+    {
+      "username": "dreadpirate",
+      "full_name": "Ross Ulbricht",
+      "group": "Pirates",
+      "password": "Passw0rd123!",
+      "admin": true
+    },
+    {
+      "username": "blackflag",
+      "full_name": "Greg Ginn",
+      "group": "Pirates",
+      "password": "Passw0rd123!",
+      "admin": true
+    },
+    {
+      "username": "SaltyDog23",
+      "full_name": "Salty Dog",
+      "group": "Scallywags",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "PlunderMate56",
+      "full_name": "Plunder Mate",
+      "group": "Scallywags",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "RumRider12",
+      "full_name": "Rum Rider",
+      "group": "Scallywags",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "GoldTooth89",
+      "full_name": "Gold Tooth",
+      "group": "Scallywags",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "HighTide74",
+      "full_name": "High Tide",
+      "group": "DeckSwabbers",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "SeaScourge30",
+      "full_name": "Sea Scourge",
+      "group": "DeckSwabbers",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "ParrotJack67",
+      "full_name": "Parrot Jack",
+      "group": "DeckSwabbers",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "CannonDeck45",
+      "full_name": "Cannon Deck",
+      "group": "Sailors",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "BarnacleBill98",
+      "full_name": "Barnacle Bill",
+      "group": "Sailors",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "StormBringer09",
+      "full_name": "Storm Bringer",
+      "group": "Sailors",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "CaptainHook88",
+      "full_name": "Captain Hook",
+      "group": "Admirals",
+      "password": "Passw0rd123!",
+      "admin": true
+    },
+    {
+      "username": "RumRunner77",
+      "full_name": "Rum Runner",
+      "group": "Pirates",
+      "password": "Passw0rd123!",
+      "admin": true
+    },
+    {
+      "username": "Quarterdeck99",
+      "full_name": "Quarter Deck",
+      "group": "Scallywags",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "HighSeas11",
+      "full_name": "High Seas",
+      "group": "DeckSwabbers",
+      "password": "Passw0rd123!",
+      "admin": false
+    },
+    {
+      "username": "BarnacleBeard22",
+      "full_name": "Barnacle Beard",
+      "group": "Sailors",
+      "password": "Passw0rd123!",
+      "admin": false
+    }
+  ],
+  "machines": [
+    {
+      "name": "team-1-PoopDeck",
+      "ip": "10.1.1.11"
+    },
+    {
+      "name": "team-1-SilkRoad",
+      "ip": "10.1.2.10"
+    },
+    {
+      "name": "team-1-Courier",
+      "ip": "10.1.3.12"
+    },
+    {
+      "name": "team-1-Ballast",
+      "ip": "10.1.2.12"
+    }
+  ]
+}
