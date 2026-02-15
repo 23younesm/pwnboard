@@ -37,7 +37,7 @@ if [ $? -eq 0 ]; then
     echo ""
     echo "✅ Pwn Board is running!"
     echo ""
-    echo "📊 Access the dashboard at: http://localhost:5000"
+    echo "📊 Access the dashboard at: http://localhost:5050"
     echo ""
     echo "Useful commands:"
     echo "  View logs:     docker-compose logs -f"
