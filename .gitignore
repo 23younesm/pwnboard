@@ -1,0 +1,10 @@
+# OPSEC: Never commit environment-specific config (contains IPs, users, passwords)
+config.json
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
