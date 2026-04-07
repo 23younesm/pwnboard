@@ -5,7 +5,7 @@ services:
     build: .
     container_name: pwn-board
     ports:
-      - "5000:5000"
+      - "5005:5000"
     volumes:
       - ./config.json:/app/config.json:ro
     restart: unless-stopped
